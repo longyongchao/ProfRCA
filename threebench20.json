@@ -1,0 +1,357 @@
+{
+  "version": "threebench20_v1",
+  "datasets": [
+    "dbot",
+    "dbpa",
+    "rcaeval"
+  ],
+  "excluded_datasets": [
+    "wangqing"
+  ],
+  "classes": [
+    {
+      "id": "cpu_contention",
+      "name": "CPU资源争用或饱和",
+      "type": "cpu",
+      "description": "CPU contention or saturation, excluding resource quotas.",
+      "native_labels": {
+        "dbot": [
+          "CPU_CONTENTION"
+        ],
+        "dbpa": [],
+        "rcaeval": [
+          "cpu"
+        ]
+      }
+    },
+    {
+      "id": "memory_pressure",
+      "name": "内存压力",
+      "type": "memory",
+      "description": "Memory stress or exhaustion; not an undersized database buffer pool.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [],
+        "rcaeval": [
+          "mem"
+        ]
+      }
+    },
+    {
+      "id": "io_contention",
+      "name": "存储IO争用或饱和",
+      "type": "disk_io",
+      "description": "Storage I/O throughput contention; not disk capacity exhaustion.",
+      "native_labels": {
+        "dbot": [
+          "IO_CONTENTION"
+        ],
+        "dbpa": [
+          "io_saturation"
+        ],
+        "rcaeval": [
+          "disk"
+        ]
+      }
+    },
+    {
+      "id": "network_delay",
+      "name": "网络延迟",
+      "type": "network",
+      "description": "Increased network transmission delay.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [],
+        "rcaeval": [
+          "delay"
+        ]
+      }
+    },
+    {
+      "id": "network_loss",
+      "name": "网络丢包",
+      "type": "network",
+      "description": "Network packet loss.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [],
+        "rcaeval": [
+          "loss"
+        ]
+      }
+    },
+    {
+      "id": "socket_exhaustion",
+      "name": "Socket资源耗尽",
+      "type": "network",
+      "description": "Exhausted socket/network connection resources, not generic database connection pools.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [],
+        "rcaeval": [
+          "socket"
+        ]
+      }
+    },
+    {
+      "id": "application_code_defect",
+      "name": "应用代码缺陷",
+      "type": "code",
+      "description": "Application code defects; RCAEval F1-F5 share this upper-level family.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [],
+        "rcaeval": [
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ]
+      }
+    },
+    {
+      "id": "small_shared_buffer",
+      "name": "数据库共享缓冲不足",
+      "type": "memory",
+      "description": "Undersized database shared buffer or buffer pool.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [
+          "small_shared_buffer"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "lock_contention",
+      "name": "锁争用或锁等待",
+      "type": "db_internal",
+      "description": "Explicit lock contention or lock waits; do not infer from any high update workload.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [
+          "lock_waits"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "missing_index",
+      "name": "必要索引缺失",
+      "type": "db_internal",
+      "description": "Missing required query indexes.",
+      "native_labels": {
+        "dbot": [
+          "MISSING_INDEXES"
+        ],
+        "dbpa": [
+          "missing_indexes"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "redundant_indexes",
+      "name": "冗余或过多索引",
+      "type": "db_internal",
+      "description": "Redundant/excessive indexes and their maintenance overhead.",
+      "native_labels": {
+        "dbot": [
+          "REDUNDANT_INDEXES"
+        ],
+        "dbpa": [
+          "too_many_indexes"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "vacuum",
+      "name": "数据库清理回收负载",
+      "type": "db_internal",
+      "description": "Database vacuum/cleanup overhead, distinct from excessive DELETE workload.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [
+          "vacuum"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "frequent_commits",
+      "name": "频繁或并发事务提交",
+      "type": "db_internal",
+      "description": "Frequent/concurrent synchronous transaction commits.",
+      "native_labels": {
+        "dbot": [
+          "SYNC_COMMITS"
+        ],
+        "dbpa": [
+          "concurrent_commits"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "insert_workload",
+      "name": "高频或大批量插入负载",
+      "type": "db_internal",
+      "description": "Frequent/concurrent INSERT or large-volume insertion; insertion rate versus batch size is deliberately merged.",
+      "native_labels": {
+        "dbot": [
+          "MANY_INSERTS",
+          "LARGE_DATA_INSERT"
+        ],
+        "dbpa": [
+          "concurrent_inserts"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "workload_surge",
+      "name": "业务负载增加",
+      "type": "db_internal",
+      "description": "Generic heavy business workload; distinct from an explicitly identified SQL mechanism.",
+      "native_labels": {
+        "dbot": [],
+        "dbpa": [
+          "heavy_workload"
+        ],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "update_workload",
+      "name": "大量更新负载",
+      "type": "db_internal",
+      "description": "Excessive UPDATE workload; retained separately from explicitly injected lock waits.",
+      "native_labels": {
+        "dbot": [
+          "MANY_UPDATES"
+        ],
+        "dbpa": [],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "delete_workload",
+      "name": "大量删除负载",
+      "type": "db_internal",
+      "description": "Excessive DELETE workload; not automatically vacuum/cleanup.",
+      "native_labels": {
+        "dbot": [
+          "MANY_DELETES"
+        ],
+        "dbpa": [],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "large_data_fetch",
+      "name": "大数据量读取",
+      "type": "db_internal",
+      "description": "Retrieval of a large data volume.",
+      "native_labels": {
+        "dbot": [
+          "LARGE_DATA_FETCH"
+        ],
+        "dbpa": [],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "poor_join",
+      "name": "连接查询低效",
+      "type": "db_internal",
+      "description": "Poor JOIN execution performance.",
+      "native_labels": {
+        "dbot": [
+          "POOR_JOIN_PERFORMANCE"
+        ],
+        "dbpa": [],
+        "rcaeval": []
+      }
+    },
+    {
+      "id": "correlated_subquery",
+      "name": "关联子查询低效",
+      "type": "db_internal",
+      "description": "Inefficient correlated subquery execution.",
+      "native_labels": {
+        "dbot": [
+          "CORRELATED_SUBQUERY"
+        ],
+        "dbpa": [],
+        "rcaeval": []
+      }
+    }
+  ],
+  "native_mapping": {
+    "dbot": {
+      "CPU_CONTENTION": "cpu_contention",
+      "IO_CONTENTION": "io_contention",
+      "MISSING_INDEXES": "missing_index",
+      "REDUNDANT_INDEXES": "redundant_indexes",
+      "SYNC_COMMITS": "frequent_commits",
+      "MANY_INSERTS": "insert_workload",
+      "LARGE_DATA_INSERT": "insert_workload",
+      "MANY_UPDATES": "update_workload",
+      "MANY_DELETES": "delete_workload",
+      "LARGE_DATA_FETCH": "large_data_fetch",
+      "POOR_JOIN_PERFORMANCE": "poor_join",
+      "CORRELATED_SUBQUERY": "correlated_subquery"
+    },
+    "dbpa": {
+      "io_saturation": "io_contention",
+      "small_shared_buffer": "small_shared_buffer",
+      "lock_waits": "lock_contention",
+      "missing_indexes": "missing_index",
+      "too_many_indexes": "redundant_indexes",
+      "vacuum": "vacuum",
+      "concurrent_commits": "frequent_commits",
+      "concurrent_inserts": "insert_workload",
+      "heavy_workload": "workload_surge"
+    },
+    "rcaeval": {
+      "cpu": "cpu_contention",
+      "mem": "memory_pressure",
+      "disk": "io_contention",
+      "delay": "network_delay",
+      "loss": "network_loss",
+      "socket": "socket_exhaustion",
+      "f1": "application_code_defect",
+      "f2": "application_code_defect",
+      "f3": "application_code_defect",
+      "f4": "application_code_defect",
+      "f5": "application_code_defect"
+    }
+  },
+  "legacy_mechanism_mapping": {
+    "cpu_saturation": "cpu_contention",
+    "memory_pressure": "memory_pressure",
+    "disk_io_pressure": "io_contention",
+    "network_delay": "network_delay",
+    "network_loss": "network_loss",
+    "socket_exhaustion": "socket_exhaustion",
+    "code_defect": "application_code_defect",
+    "buffer_pool_small": "small_shared_buffer",
+    "lock_contention": "lock_contention",
+    "missing_index": "missing_index",
+    "too_many_indexes": "redundant_indexes",
+    "vacuum": "vacuum",
+    "concurrent_commits": "frequent_commits",
+    "concurrent_inserts": "insert_workload",
+    "workload_surge": "workload_surge"
+  },
+  "max_candidates": 4,
+  "merge_notes": [
+    "RCAEval f1-f5 are one application-code-defect family; preserve native labels in statistics.",
+    "MANY_INSERTS, LARGE_DATA_INSERT and concurrent_inserts share insert_workload; rate/volume distinction is lost.",
+    "DBot names refer to the local paper-label reconstruction, not author original telemetry.",
+    "Full DBot 12-label vocabulary is retained; fixed60 does not contain LARGE_DATA_FETCH or CORRELATED_SUBQUERY.",
+    "No Wangqing-derived labels, observations or training outputs define this ontology."
+  ]
+}

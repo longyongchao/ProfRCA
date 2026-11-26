@@ -1,0 +1,134 @@
+{
+  "schema_version": "profrca.diagnosis.v2",
+  "root_cause_space_version": "threebench20_v1",
+  "method": "profrca",
+  "status": "no_prediction",
+  "root_cause_space": [
+    {
+      "id": "cpu_contention",
+      "name": "CPU资源争用或饱和",
+      "type": "cpu",
+      "description": "CPU contention or saturation, excluding resource quotas."
+    },
+    {
+      "id": "memory_pressure",
+      "name": "内存压力",
+      "type": "memory",
+      "description": "Memory stress or exhaustion; not an undersized database buffer pool."
+    },
+    {
+      "id": "io_contention",
+      "name": "存储IO争用或饱和",
+      "type": "disk_io",
+      "description": "Storage I/O throughput contention; not disk capacity exhaustion."
+    },
+    {
+      "id": "network_delay",
+      "name": "网络延迟",
+      "type": "network",
+      "description": "Increased network transmission delay."
+    },
+    {
+      "id": "network_loss",
+      "name": "网络丢包",
+      "type": "network",
+      "description": "Network packet loss."
+    },
+    {
+      "id": "socket_exhaustion",
+      "name": "Socket资源耗尽",
+      "type": "network",
+      "description": "Exhausted socket/network connection resources, not generic database connection pools."
+    },
+    {
+      "id": "application_code_defect",
+      "name": "应用代码缺陷",
+      "type": "code",
+      "description": "Application code defects; RCAEval F1-F5 share this upper-level family."
+    },
+    {
+      "id": "small_shared_buffer",
+      "name": "数据库共享缓冲不足",
+      "type": "memory",
+      "description": "Undersized database shared buffer or buffer pool."
+    },
+    {
+      "id": "lock_contention",
+      "name": "锁争用或锁等待",
+      "type": "db_internal",
+      "description": "Explicit lock contention or lock waits; do not infer from any high update workload."
+    },
+    {
+      "id": "missing_index",
+      "name": "必要索引缺失",
+      "type": "db_internal",
+      "description": "Missing required query indexes."
+    },
+    {
+      "id": "redundant_indexes",
+      "name": "冗余或过多索引",
+      "type": "db_internal",
+      "description": "Redundant/excessive indexes and their maintenance overhead."
+    },
+    {
+      "id": "vacuum",
+      "name": "数据库清理回收负载",
+      "type": "db_internal",
+      "description": "Database vacuum/cleanup overhead, distinct from excessive DELETE workload."
+    },
+    {
+      "id": "frequent_commits",
+      "name": "频繁或并发事务提交",
+      "type": "db_internal",
+      "description": "Frequent/concurrent synchronous transaction commits."
+    },
+    {
+      "id": "insert_workload",
+      "name": "高频或大批量插入负载",
+      "type": "db_internal",
+      "description": "Frequent/concurrent INSERT or large-volume insertion; insertion rate versus batch size is deliberately merged."
+    },
+    {
+      "id": "workload_surge",
+      "name": "业务负载增加",
+      "type": "db_internal",
+      "description": "Generic heavy business workload; distinct from an explicitly identified SQL mechanism."
+    },
+    {
+      "id": "update_workload",
+      "name": "大量更新负载",
+      "type": "db_internal",
+      "description": "Excessive UPDATE workload; retained separately from explicitly injected lock waits."
+    },
+    {
+      "id": "delete_workload",
+      "name": "大量删除负载",
+      "type": "db_internal",
+      "description": "Excessive DELETE workload; not automatically vacuum/cleanup."
+    },
+    {
+      "id": "large_data_fetch",
+      "name": "大数据量读取",
+      "type": "db_internal",
+      "description": "Retrieval of a large data volume."
+    },
+    {
+      "id": "poor_join",
+      "name": "连接查询低效",
+      "type": "db_internal",
+      "description": "Poor JOIN execution performance."
+    },
+    {
+      "id": "correlated_subquery",
+      "name": "关联子查询低效",
+      "type": "db_internal",
+      "description": "Inefficient correlated subquery execution."
+    }
+  ],
+  "predicted_root_causes": [],
+  "root_causes": [],
+  "evidence_logs": [],
+  "evidence_logs_status": "unavailable",
+  "invalid_predictions": [],
+  "documentation_only": "Schema illustration; no diagnosis was executed."
+}

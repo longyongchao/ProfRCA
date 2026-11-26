@@ -17,11 +17,11 @@ def main(argv=None):
     ap.add_argument("--method", choices=list_methods(), default="profrca", help="选择诊断方法")
     ap.add_argument("--list-methods", action="store_true", help="列出方法并退出")
     ap.add_argument("--log", help="日志 TXT 文件")
-    ap.add_argument("--metrics", help="指标宽表 CSV（首列 time，其余列 实体|指标）")
+    ap.add_argument("--metrics", "--metric", dest="metrics", help="metric.csv或metrics.csv，支持既有宽表/长表格式")
     ap.add_argument("--tools", action="store_true", help="启用 models/ 下的有监督指标工具")
     ap.add_argument("--models-dir", help="工具模型目录（默认包内 models/）")
     ap.add_argument("--open-world", action="store_true",
-                    help="不用封闭 30 机制清单，改用一级类别白名单（宿主项目默认口径）")
+                    help="旧参数；v2统一接口固定20类，不支持开放空间")
     ap.add_argument("--details", action="store_true", help="输出中保留完整画像")
     ap.add_argument("--lines", type=int, default=0, metavar="K",
                     help="每个候选附上所引用模板 T# 的行号（每个模板最多 K 行，优先取变点后）")
@@ -37,15 +37,16 @@ def main(argv=None):
         return 0
     if not a.log and not a.metrics:
         ap.error("至少提供 --log 或 --metrics")
+    if a.open_world:
+        ap.error("v2统一接口固定threebench20_v1；旧空间请调用profrca.pipeline.diagnose")
     if a.method != "profrca" and (a.tools or a.models_dir or a.lines):
         ap.error("--tools / --models-dir / --lines 只适用于 profrca")
     options = {}
     if a.method == "profrca":
         options = dict(tools=load_tools(a.models_dir) if a.tools else None,
-                       label_space=None if a.open_world else "mechanisms", line_refs=a.lines)
+                       line_refs=a.lines or 3)
     elif a.method == "rca_agent":
-        options = dict(max_steps=a.max_steps, kernel_image=a.kernel_image,
-                       label_space=None if a.open_world else "mechanisms")
+        options = dict(max_steps=a.max_steps, kernel_image=a.kernel_image)
     try:
         out = diagnose(a.log, a.metrics, method=a.method,
                        config=DiagnosisConfig(metric_format=a.metric_format, time_col=a.time_col,

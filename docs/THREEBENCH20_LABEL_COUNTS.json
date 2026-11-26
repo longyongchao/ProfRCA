@@ -1,0 +1,385 @@
+{
+  "ontology_version": "threebench20_v1",
+  "kind": "label_inventory_not_performance_results",
+  "datasets": [
+    {
+      "dataset": "dbpa",
+      "cases": 2155,
+      "single_cause": 1783,
+      "multi_cause": 372,
+      "observed_native_labels": 9
+    },
+    {
+      "dataset": "rcaeval",
+      "cases": 732,
+      "single_cause": 732,
+      "multi_cause": 0,
+      "observed_native_labels": 11
+    },
+    {
+      "dataset": "dbot",
+      "cases": 60,
+      "single_cause": 43,
+      "multi_cause": 17,
+      "observed_native_labels": 10
+    }
+  ],
+  "total_cases": 2947,
+  "count_rule": "Each case counts once per target label; multi-root cases may count under multiple labels.",
+  "labels": [
+    {
+      "id": "cpu_contention",
+      "name": "CPU资源争用或饱和",
+      "dbpa": 0,
+      "rcaeval": 118,
+      "dbot": 6,
+      "total": 124
+    },
+    {
+      "id": "memory_pressure",
+      "name": "内存压力",
+      "dbpa": 0,
+      "rcaeval": 120,
+      "dbot": 0,
+      "total": 120
+    },
+    {
+      "id": "io_contention",
+      "name": "存储IO争用或饱和",
+      "dbpa": 88,
+      "rcaeval": 120,
+      "dbot": 6,
+      "total": 214
+    },
+    {
+      "id": "network_delay",
+      "name": "网络延迟",
+      "dbpa": 0,
+      "rcaeval": 120,
+      "dbot": 0,
+      "total": 120
+    },
+    {
+      "id": "network_loss",
+      "name": "网络丢包",
+      "dbpa": 0,
+      "rcaeval": 119,
+      "dbot": 0,
+      "total": 119
+    },
+    {
+      "id": "socket_exhaustion",
+      "name": "Socket资源耗尽",
+      "dbpa": 0,
+      "rcaeval": 45,
+      "dbot": 0,
+      "total": 45
+    },
+    {
+      "id": "application_code_defect",
+      "name": "应用代码缺陷",
+      "dbpa": 0,
+      "rcaeval": 90,
+      "dbot": 0,
+      "total": 90
+    },
+    {
+      "id": "small_shared_buffer",
+      "name": "数据库共享缓冲不足",
+      "dbpa": 64,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 64
+    },
+    {
+      "id": "lock_contention",
+      "name": "锁争用或锁等待",
+      "dbpa": 60,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 60
+    },
+    {
+      "id": "missing_index",
+      "name": "必要索引缺失",
+      "dbpa": 340,
+      "rcaeval": 0,
+      "dbot": 16,
+      "total": 356
+    },
+    {
+      "id": "redundant_indexes",
+      "name": "冗余或过多索引",
+      "dbpa": 612,
+      "rcaeval": 0,
+      "dbot": 6,
+      "total": 618
+    },
+    {
+      "id": "vacuum",
+      "name": "数据库清理回收负载",
+      "dbpa": 282,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 282
+    },
+    {
+      "id": "frequent_commits",
+      "name": "频繁或并发事务提交",
+      "dbpa": 457,
+      "rcaeval": 0,
+      "dbot": 5,
+      "total": 462
+    },
+    {
+      "id": "insert_workload",
+      "name": "高频或大批量插入负载",
+      "dbpa": 432,
+      "rcaeval": 0,
+      "dbot": 11,
+      "total": 443
+    },
+    {
+      "id": "workload_surge",
+      "name": "业务负载增加",
+      "dbpa": 192,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 192
+    },
+    {
+      "id": "update_workload",
+      "name": "大量更新负载",
+      "dbpa": 0,
+      "rcaeval": 0,
+      "dbot": 16,
+      "total": 16
+    },
+    {
+      "id": "delete_workload",
+      "name": "大量删除负载",
+      "dbpa": 0,
+      "rcaeval": 0,
+      "dbot": 5,
+      "total": 5
+    },
+    {
+      "id": "large_data_fetch",
+      "name": "大数据量读取",
+      "dbpa": 0,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 0
+    },
+    {
+      "id": "poor_join",
+      "name": "连接查询低效",
+      "dbpa": 0,
+      "rcaeval": 0,
+      "dbot": 6,
+      "total": 6
+    },
+    {
+      "id": "correlated_subquery",
+      "name": "关联子查询低效",
+      "dbpa": 0,
+      "rcaeval": 0,
+      "dbot": 0,
+      "total": 0
+    }
+  ],
+  "native_labels": [
+    {
+      "dataset": "dbpa",
+      "native_label": "io_saturation",
+      "label_id": "io_contention",
+      "case_count": 88
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "small_shared_buffer",
+      "label_id": "small_shared_buffer",
+      "case_count": 64
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "lock_waits",
+      "label_id": "lock_contention",
+      "case_count": 60
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "missing_indexes",
+      "label_id": "missing_index",
+      "case_count": 340
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "too_many_indexes",
+      "label_id": "redundant_indexes",
+      "case_count": 612
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "vacuum",
+      "label_id": "vacuum",
+      "case_count": 282
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "concurrent_commits",
+      "label_id": "frequent_commits",
+      "case_count": 457
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "concurrent_inserts",
+      "label_id": "insert_workload",
+      "case_count": 432
+    },
+    {
+      "dataset": "dbpa",
+      "native_label": "heavy_workload",
+      "label_id": "workload_surge",
+      "case_count": 192
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "cpu",
+      "label_id": "cpu_contention",
+      "case_count": 118
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "mem",
+      "label_id": "memory_pressure",
+      "case_count": 120
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "disk",
+      "label_id": "io_contention",
+      "case_count": 120
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "delay",
+      "label_id": "network_delay",
+      "case_count": 120
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "loss",
+      "label_id": "network_loss",
+      "case_count": 119
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "socket",
+      "label_id": "socket_exhaustion",
+      "case_count": 45
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "f1",
+      "label_id": "application_code_defect",
+      "case_count": 26
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "f2",
+      "label_id": "application_code_defect",
+      "case_count": 13
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "f3",
+      "label_id": "application_code_defect",
+      "case_count": 26
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "f4",
+      "label_id": "application_code_defect",
+      "case_count": 19
+    },
+    {
+      "dataset": "rcaeval",
+      "native_label": "f5",
+      "label_id": "application_code_defect",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "CPU_CONTENTION",
+      "label_id": "cpu_contention",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "IO_CONTENTION",
+      "label_id": "io_contention",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "MISSING_INDEXES",
+      "label_id": "missing_index",
+      "case_count": 16
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "REDUNDANT_INDEXES",
+      "label_id": "redundant_indexes",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "SYNC_COMMITS",
+      "label_id": "frequent_commits",
+      "case_count": 5
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "MANY_INSERTS",
+      "label_id": "insert_workload",
+      "case_count": 5
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "LARGE_DATA_INSERT",
+      "label_id": "insert_workload",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "MANY_UPDATES",
+      "label_id": "update_workload",
+      "case_count": 16
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "MANY_DELETES",
+      "label_id": "delete_workload",
+      "case_count": 5
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "LARGE_DATA_FETCH",
+      "label_id": "large_data_fetch",
+      "case_count": 0
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "POOR_JOIN_PERFORMANCE",
+      "label_id": "poor_join",
+      "case_count": 6
+    },
+    {
+      "dataset": "dbot",
+      "native_label": "CORRELATED_SUBQUERY",
+      "label_id": "correlated_subquery",
+      "case_count": 0
+    }
+  ]
+}

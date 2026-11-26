@@ -1,3 +1,7 @@
+> **当前统一接口：v2 / 三库20类。** 顶层 `diagnose` 对四种方法固定返回完整 `root_cause_space`、`predicted_root_causes` 和 `evidence_logs`。仅依据D-Bot、DBPA、RCAEval定义标签，Wangqing排除。输入仍为 `log.txt` 与 `metric.csv`（也支持已有 `metrics.csv`），缺日志可省略。
+>
+> **请先读 [接口与交接说明](docs/UNIFIED_API.md)**、[20类定义](threebench20.json)、[标签数量统计](docs/THREEBENCH20_LABEL_COUNTS.json)。本次仅实现接口和标签统计，按要求未运行任何测试、训练或评测。下文保留原始算法/模型说明，其中30机制、Wangqing模型及旧评测数值属于原实现，不是当前v2契约或新实验结果。
+
 # ProfRCA：基于异常画像的可信高效根因诊断
 
 ## 统一方法库接口（v1.1）

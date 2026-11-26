@@ -22,6 +22,8 @@ def load_tools(models_dir=None, names=None, include_ablation=False):
     manifest = json.loads((d / "MANIFEST.json").read_text(encoding="utf-8"))
     tools = {}
     for name, ent in manifest["tools"].items():
+        if names is None and name == 'wangqing':
+            continue  # The shared v2 contract covers DBot, DBPA and RCAEval only.
         if (names and name not in names) or (ent.get("role") != "production" and not include_ablation):
             continue
         tools[name] = MetricClassifier.load(d / ent["file"])
@@ -80,11 +82,20 @@ def diagnose(log=None, metrics=None, *, tools=None, label_space="mechanisms", ti
     wide = _read_metrics(metrics) if metrics is not None else None
     if wide is not None and tools is not None and use_tools:
         router = tools if isinstance(tools, MetricToolRouter) else MetricToolRouter(tools)
-        hit = router.diagnose(wide, time_col)
+        projected = isinstance(ls, dict) and 'tool_mapping' in ls
+        if projected:
+            from .mapped_tools import diagnose_mapped_tool
+            name, _ = router.route(wide, time_col)
+            hit = diagnose_mapped_tool(router.tools[name], wide, ls, time_col) if name else None
+            if hit is not None:
+                hit['tool'] = name
+        else:
+            hit = router.diagnose(wide, time_col)
         if hit is not None:
             info = router.tools[hit["tool"]].label_info
-            return {"root_causes": _tool_root_causes(hit["root_causes"], info, ls is not None),
+            return {"root_causes": hit['root_causes'] if projected else _tool_root_causes(hit["root_causes"], info, ls is not None),
                     "route": "metric_tool", "tool": hit["tool"], "coverage": hit["coverage"],
+                    **({'projection': hit['projection']} if projected else {}),
                     "usage": [], "llm_calls": 0, "output_tokens": 0, "error": None}
     from .fast_rca import build_profile, diagnose_profile, parse_log
     from .metric_events import metrics_text

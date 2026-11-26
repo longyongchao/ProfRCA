@@ -235,12 +235,16 @@ def _reason_pairs():
 
 def _reason_desc():
     space = _SPACE.get()
-    return {mid: mid for mid in space["category"]} if space else {}
+    return {mid: space.get('descriptions', {}).get(mid, mid) for mid in space["category"]} if space else {}
 
 
 def reason_of(reason):
     """回复里的原因 → 候选原因：精确匹配，否则（封闭世界）取以 mechanism_id 开头的写法，如 "cpu_saturation: ..."。"""
     low = reason.lower()
+    if (_SPACE.get() or {}).get('version') in ('global20_v1', 'threebench20_v1'):
+        # The new protocol requires an exact stable ID. Do not accept prefixes,
+        # translated names or a free-text semantic guess as a valid ID.
+        return reason if reason in _SPACE.get()['category'] else None
     return next((r for r, _ in _reason_pairs() if r.lower() == low), None) or \
         next((r for r, _ in _reason_pairs() if _reason_desc() and low.startswith(r)), None)
 
@@ -267,6 +271,12 @@ def basic_prompt(g, files):
         cand += "\n".join(f"- {c}" for c in comps)
     else:
         cand += "- any host / node / service name that appears in the log lines (e.g., the field after the timestamp)"
+    space = _SPACE.get()
+    if space and space.get('version') in ('global20_v1', 'threebench20_v1'):
+        cand += (f"\n\nUNIFIED OUTPUT CONTRACT: Return 1 to {space.get('max_candidates', 4)} distinct reasons "
+                 "in descending likelihood; do not pad candidates. In the final JSON, 'root cause reason' must be "
+                 "one exact ID from the complete reason list above, with no description, suffix or translated name. "
+                 "Descriptions explain IDs and are not answer values. The true number of causes is unknown.")
 
     sch = ["## TELEMETRY DIRECTORY STRUCTURE:", "",
            "- You can access the telemetry directory of the target system: `telemetry/`.", ""]
@@ -454,6 +464,8 @@ def to_predictions(answer):
 def from_text(answer, comps):
     """兜底：最终回复没给出要求的 JSON（沿用控制器格式、或重复生成到 max_tokens）时，按出现顺序取文中逐字出现的候选原因。
     回复是控制器 JSON 时只看 instruction 字段（那里是它的结论，analysis 里常有被排除的假设）。"""
+    if (_SPACE.get() or {}).get('version') in ('global20_v1', 'threebench20_v1'):
+        return []  # Preserve parse failure; scanning a report is not exact-ID output.
     text = answer
     try:
         text = str(json.loads(answer[answer.index("{"): answer.rindex("}") + 1])["instruction"])

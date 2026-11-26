@@ -1,158 +1,86 @@
-# 四种诊断方法统一接口（交接说明）
+# 四方法统一接口 v2：三库20类
 
-本阶段只交付可独立运行的方法库。系统前后端、benchmark 批量评测、评分器、LightGBM 新数据集训练及 LaTeX 报告不在本次修改范围。
+本次交付范围：ProfRCA、直接LLM、D-Bot、RCA-Agent的输入输出接口及标签定义。未运行测试、训练、诊断或性能评测。标签数量为读取既有标注后的描述统计，不是实验结果。
 
-## 1. 安装与快速调用
-
-在任意目录名下 clone 后均可安装，不要求文件夹必须命名为 profrca：
-
-```bash
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install -e '.[tools,baselines,test]'
-python -m profrca --list-methods
-```
-
-Python >= 3.9；`tools` 安装随包指标工具所需 LightGBM 4.6.0 / scikit-learn 1.4.2；
-`baselines` 安装 D-Bot 的 scipy 和 RCA-Agent 的 tiktoken。随包 pickle 只加载可信仓库中的文件。
-原 requirements.txt 保留模型训练时的依赖锁定，Python 3.12 可使用上面的安装方式。
+## 输入
 
 ```python
-from profrca import diagnose, DiagnosisConfig, LLMConfig, load_tools
+from profrca import diagnose, get_root_cause_space, get_label_mapping
 
-config = DiagnosisConfig(
-    llm=LLMConfig(timeout=300),  # 默认读取环境变量，不在配置文件/源码中写密钥
-    include_details=True,
-)
-result = diagnose(log='examples/log.txt', metrics='examples/metric.csv',
-                  method='profrca', config=config, tools=load_tools(), line_refs=3)
-# method 可选 profrca / llm / dbot / rca_agent
-print(result['status'], result['root_causes'], result['evidence'])
+# 获取完整20类不启动诊断、不需要API。
+space = get_root_cause_space()
+# 四个方法均通过同一入口调用；以下为使用示例，本次未运行。
+result = diagnose(log="case/log.txt", metrics="case/metric.csv", method="profrca")
+# method: profrca / llm / dbot / rca_agent
+# DBPA等仅有指标的案例：diagnose(metrics="case/metrics.csv", method="llm")
 ```
 
-LLM 服务由 `DEEPSEEK_API_BASE`（含 /v1）、`DEEPSEEK_MODEL`、`DEEPSEEK_API_KEY` 配置。
-`LLMConfig(base_url=..., model=..., api_key=...)` 可覆盖环境变量，配置按请求隔离，不修改进程环境；
-同一服务中不同请求可使用不同模型。密钥字段不会出现在配置 repr 或结果中。
-可通过 `LLMConfig(chat=callable)` 接入主系统已有客户端，callable 接收 messages、max_tokens、temperature、timeout，
-返回 `(text, usage_dict)`。这也是测试替身的注入点；默认执行真实 HTTP 请求，没有假诊断回退。
+日志为UTF-8文本，物理行号从1开始。指标宽表为time加数值列，推荐实体|指标；沿用输入适配器支持的D-Bot长表及通用长表。CSV名字不限制，metric.csv和metrics.csv均可。CLI的--metrics与--metric是同一参数。至少提供日志或指标之一；没有日志应传None或省略，不要构造空日志文件。既有UTF-8、至少4个不同指标时刻、数值列等验证规则保留。
 
-```bash
-python -m profrca --method profrca --log examples/log.txt --metrics examples/metric.csv --lines 3
-python -m profrca --method llm --log examples/log.txt --metrics examples/metric.csv
-python -m profrca --method dbot --log examples/log.txt --metrics examples/metric.csv
-python -m profrca --method rca_agent --log examples/log.txt --metrics examples/metric.csv --open-world --details
+```sh
+python -m profrca --method profrca --log case/log.txt --metric case/metric.csv --output result.json
+python -m profrca --method llm --metrics case/metrics.csv --output result.json
 ```
 
-各方法均接收仅日志、仅指标、日志+指标；至少提供其中之一。CLI 支持 `--output result.json`。
+运行时只传观测，不传gold、ground_truth或测试标签；不会读取相邻标注。数据缺日志时不伪造证据。CLI使用--tools按需加载已有指标工具；默认不加载Wangqing工具。未增加模型下载、训练或自动测试入口。
 
-## 2. 真实输入格式与转换边界
+## 输出
 
-### 日志
+schema_version为profrca.diagnosis.v2，root_cause_space_version为threebench20_v1。
 
-UTF-8 / UTF-8 BOM 文本文件；物理行号从 1 开始。ProfRCA 继续使用既有 Drain3 解析及续行合并；
-LLM 基线阅读全文；D-Bot 保留上游的告警/专家工具视图；RCA-Agent 的 Executor 读取副本。
-空文件、非法 UTF-8、含 NUL 的二进制文件在诊断前报 InputError。
-
-### 指标宽表
-
-```csv
-time,host|cpu_usage,host|memory_used
-0,10,100
-1,12,101
-2,90,102
-3,92,103
-```
-
-时间列默认 `time`，可通过 DiagnosisConfig(time_col='timestamp') 或 CLI `--time-col timestamp` 指定。
-时间支持数值秒/序号或 ISO-8601，后者转换成 UTC epoch 秒；不会自动猜测毫秒/纳秒单位。
-其他列必须为数值指标，推荐 `实体|指标`，旧的下划线列名原样保留。
-至少 4 个不同时刻；允许局部 NaN，不允许全空指标、Infinity、重复宽表时间、重复列名、标签/文字列。
-输入排序但不修改调用方 DataFrame；不做插值，不截取真实故障窗口。
-
-### D-Bot 539 长表
-
-实际文件为 `timestamp,phase,metric_name,metric_value,unit,source_scope`。
-自动识别 timestamp / metric_name / metric_value 三列；仅消费这三列，将列名改成 `PostgreSQL|指标名`；
-实体名可由 `entity` / `--entity` 指定。phase、unit、source_scope 及其他 metadata 不进入模型。
-同一时间同一指标的重复观测取中位数，不按 phase 选择故障窗口。
-
-### 通用长表
-
-支持 `ts,entity,metric,value`，转换成 `time,实体|指标...`，重复观测取中位数。
-`metric_format='auto'` 只识别上述两种明确结构；也可显式传 wide / long / dbot_long。
-其他长表应先由调用方转换，不能只靠 csv 扩展名猜测。
-
-**金标准隔离由评测方负责**：接口不读取相邻的 gold.json、ground_truth.json、metadata.json；
-不接收 gold 参数。调用者应只传可观测数据，不能把标签伪装成数值指标列。
-本方法库不负责决定训练/测试划分或裁剪 baseline/fault/recovery 窗口。
-
-## 3. 统一输出
-
-`schema_version='profrca.diagnosis.v1'`，返回值为可序列化 dict：
-
-| 字段 | 含义 |
+| 字段 | 约定 |
 |---|---|
-| method | profrca / llm / dbot / rca_agent |
-| status | ok / no_prediction / error / cancelled |
-| root_causes | 按方法原始排序的候选；每项含 rank、type、mechanism_id、headline、description、location、证据字段 |
-| evidence | 统一证据列表：log_lines / reference / reported_text |
-| evidence_status / evidence_note | 当前方法是否提供证据及缺失原因 |
-| route | 实际执行路线，如 metric_tool / llm / llm_full_text / dbot / rca_agent_controller_executor |
-| llm_calls / prompt_tokens / output_tokens / seconds | 方法成本和耗时；不是准确率 |
-| error / error_code | 执行错误；不含密钥及服务响应正文 |
-| input_summary | 识别的指标格式、转换后行数和指标列 |
+| root_cause_space | 每次完整返回同一有序20项清单；项包含id/name/type/description；不是20项预测概率 |
+| predicted_root_causes | 按方法顺序返回至多4项预测，去重；包含rank、mechanism_id、name、type、description、location等；ID必须属于上述20项 |
+| evidence_logs | 真实日志证据数组，含candidate_rank/ref/line_number/text/source/verified；方法没有提供可回指原始日志的证据则为[] |
+| root_causes | predicted_root_causes的兼容别名 |
+| invalid_predictions | 越界或无效候选的ID及原因；不把无效ID猜成相近标签 |
+| status | ok/no_prediction/error/cancelled；调用方必须检查 |
+| evidence_logs_status | available或unavailable，只表示真实日志证据是否存在 |
+| evidence / evidence_status | 保留旧的混合证据字段用于兼容，可能包含指标引用、模型陈述；不是evidence_logs |
+| error/error_code | 执行错误；无效输入或配置仍抛出ValueError子类 |
 
-证据 `verified=True` 仅用于 ProfRCA 已解析模板映射回原始日志的行号。
-模型陈述及未解析的 T#/M# 仅作报告引用，`verified=False`；不能当作已核验的原文。
-D-Bot / RCA-Agent 可能没有原文引用；指标工具不会凭空生成日志引用，此时 evidence=[] 并给出说明。
-候选保留原生的 evidence_templates / evidence_refs / evidence_lines，方便太行继续扩展证据提取。
+运行失败时仍返回完整20类空间，预测和日志证据可为空。输入验证失败则抛出异常，不伪造正常结果。非法候选全部被拒且无有效预测时status=error。兼容成本、路由等诊断字段，准确率由后续外部评测负责。
 
-机制答案空间保持算法原设定：ProfRCA 默认为 30 机制；LLM / D-Bot 是上游开放类别提示词，
-mechanism_id 未提供时为 null；RCA-Agent 可选 label_space='mechanisms' 或 None。
-**统一结构不代表统一打分口径**；后续 evaluator 需要显式定义跨方法的标签映射，不能伪造 mechanism_id。
+证据只物化方法提供的T#日志行号，并从输入日志读取实际文字；M#指标、模板、自由文本解释和未解析引用不当成日志证据。ProfRCA默认请求每个引用模板最多3行，可通过line_refs调整；其指标工具分支通常没有日志证据。D-Bot与RCA-Agent现有适配若不提供原日志行号，则evidence_logs=[]，不增加额外LLM调用来补证据。打印的模型解释可留在兼容字段，不替代日志。
 
-输入错误/配置错误抛出 InputError / ConfigurationError（均继承 ValueError）。
-执行错误返回 status=error 和 error_code；调用方必须检查 status，不能把错误结果当成功。
-ProfRCA 原先的 route、coverage、tool、profile、root_causes 等字段继续保留；
-`profrca.pipeline.diagnose` 原始入口不变；顶层 `profrca.diagnose` 新增统一字段与输入验证。
+## 三库20类定义与标签统计
 
-## 4. RCA-Agent 的独立执行器
+唯一权威文件为[threebench20.json](../threebench20.json)。三库数据为DBPA 2155例、RCAEval 732例、D-Bot固定60例，共2947例；Wangqing既不参与清单定义，也不参与统计。
 
-RCA-Agent 保留 Controller → Executor → 代码执行 → 总结 → Controller 的真实循环。
-原 macOS sandbox-exec 绑定替换为 Docker，不在主机上直接执行模型生成代码。
+统计按案例去重：同一案例映射到同一标签只计一次，复合故障可计入不同类别，所以标签合计不等于案例总数。原始标签及其数量保存在[完整JSON](THREEBENCH20_LABEL_COUNTS.json)，汇总见[CSV](THREEBENCH20_LABEL_COUNTS.csv)。运行时不会加载这些统计作为诊断提示。
 
-先启动 Docker 并显式构建镜像（运行时不会自动下载镜像）：
+| ID | 名称 | D-Bot60 | DBPA | RCAEval | 合计 |
+|---|---|---:|---:|---:|---:|
+| cpu_contention | CPU资源争用或饱和 | 6 | 0 | 118 | 124 |
+| memory_pressure | 内存压力 | 0 | 0 | 120 | 120 |
+| io_contention | 存储IO争用或饱和 | 6 | 88 | 120 | 214 |
+| network_delay | 网络延迟 | 0 | 0 | 120 | 120 |
+| network_loss | 网络丢包 | 0 | 0 | 119 | 119 |
+| socket_exhaustion | Socket资源耗尽 | 0 | 0 | 45 | 45 |
+| application_code_defect | 应用代码缺陷 | 0 | 0 | 90 | 90 |
+| small_shared_buffer | 数据库共享缓冲不足 | 0 | 64 | 0 | 64 |
+| lock_contention | 锁争用或锁等待 | 0 | 60 | 0 | 60 |
+| missing_index | 必要索引缺失 | 16 | 340 | 0 | 356 |
+| redundant_indexes | 冗余或过多索引 | 6 | 612 | 0 | 618 |
+| vacuum | 数据库清理回收负载 | 0 | 282 | 0 | 282 |
+| frequent_commits | 频繁或并发事务提交 | 5 | 457 | 0 | 462 |
+| insert_workload | 高频或大批量插入负载 | 11 | 432 | 0 | 443 |
+| workload_surge | 业务负载增加 | 0 | 192 | 0 | 192 |
+| update_workload | 大量更新负载 | 16 | 0 | 0 | 16 |
+| delete_workload | 大量删除负载 | 5 | 0 | 0 | 5 |
+| large_data_fetch | 大数据量读取 | 0 | 0 | 0 | 0 |
+| poor_join | 连接查询低效 | 6 | 0 | 0 | 6 |
+| correlated_subquery | 关联子查询低效 | 0 | 0 | 0 | 0 |
 
-```bash
-docker build -t profrca-kernel:1 -f docker/Dockerfile.kernel .
-python -m profrca --method rca_agent --log examples/log.txt --metrics examples/metric.csv --details
-```
+归并边界：RCAEval f1-f5归到应用代码缺陷，细分标签仍保留在统计JSON；D-Bot MANY_INSERTS、LARGE_DATA_INSERT及DBPA concurrent_inserts归为插入负载，牺牲插入频率与批量大小的区分。UPDATE保留为更新负载，不强行当作锁等待；DELETE不当作vacuum。CPU与IO跨库同义合并；网络延迟、丢包、Socket耗尽分别保留。
 
-容器禁网、非 root、只读根文件系统、去除 capabilities、限制 CPU/内存/PID；
-仅挂载当前案例遥测与 worker，输入只读，不挂载仓库、标签、模型密钥或 Docker socket。
-每次调用独立临时目录、独立容器和 IPython 状态；结束清理该实例，超时终止，不能继续读取迟到响应。
-未启动 Docker 或镜像未构建时，返回 ExecutionUnavailable，绝不伪装为成功。
-宿主已有安全执行服务时可传 `kernel_factory(workdir)`，提供 run(code) -> (success, result, error) 和 close()。
-这个扩展点只用于受控执行器；不能替换成没有隔离的生产主机 exec。
+候选空间来自三库完整标签定义，案例统计来自已确定的测试范围。D-Bot的LARGE_DATA_FETCH与CORRELATED_SUBQUERY在原生词表中存在，但固定60例没有实例，对应两个统一标签的计数为0；因此当前案例只实际覆盖18/20类，不能宣称已完成20类覆盖验证。D-Bot60例是本地重建的历史成绩匹配子集，非作者原始随机测试集。
 
-RCA-Agent 的 tiktoken 第一次使用可能下载 cl100k_base 编码表；离线部署先预热其缓存：
-`python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"`。
-若运行环境会切换临时目录，预热和运行时均将 TIKTOKEN_CACHE_DIR 指向同一持久可写目录。
+## 算法接入与交接
 
-## 5. 验证和协作范围
+四种方法接收同一完整清单，不按当前案例或数据集裁剪答案。LLM、D-Bot最终格式化及RCA-Agent候选理由均要求精确ID。保留D-Bot多专家UCT和RCA-Agent Controller/Executor流程。已有指标工具通过全量类别分数映射后再排序；未训练新模型。默认不载入Wangqing工具，显式载入不兼容工具会产生运行错误，不伪造映射。训练数据来源和正式评测由后续工作决定。
 
-```bash
-python -m pytest tests -q
-# 显式启用真实 Docker 隔离测试：
-# Linux/macOS: PROFRCA_RUN_DOCKER=1 python -m pytest tests/test_docker_kernel.py -q
-# PowerShell: $env:PROFRCA_RUN_DOCKER='1'; python -m pytest tests/test_docker_kernel.py -q
-```
+这是对v1默认空间的有意版本升级：顶层diagnose固定20类，不再接受label_space=None、mechanisms或自定义空间；CLI的--open-world会明确报错。旧30机制定义和低层profrca.pipeline.diagnose保留供显式旧协议使用，不能把它的结果声称为v2统一输出。旧的v1测试断言可能需要后续迁移；本次按要求未修改或运行测试。
 
-普通测试使用可预测的 chat/kernel 协议替身，运行真实算法控制流程，不测诊断准确率。
-Docker 测试验证真实 IPython 执行、变量保留、文件隔离、禁网与清理。
-完整付费模型评测、benchmark 批处理与训练放在后续独立 evaluation 工程。
-
-太行接入时：保留顶层 API，在 methods/adapters.py 或 pipeline.py 改进 ProfRCA 内部证据流程；
-补充 root_causes 中的证据即可由公共 API 转换；若需要新的证据类型，先扩展统一契约并补对应测试。
-本次没有修改系统主仓库、其 submodule 指针或技术报告；合并后由维护者更新主项目依赖版本。
+请从get_root_cause_space()或结果的root_cause_space获取全量标签，不依赖旧mechanisms.MECHANISMS。外部标签转换使用get_label_mapping("dbpa"/"dbot"/"rcaeval")，不要改动原始标注。日志证据可能为空，前端应允许显示“未提供”，不得用完整日志冒充方法证据。

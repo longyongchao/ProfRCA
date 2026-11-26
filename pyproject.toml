@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "profrca"
-version = "1.1.0"
+version = "1.2.0"
 description = "Unified log/metric root-cause diagnosis method library"
 requires-python = ">=3.9"
 dependencies = [
@@ -24,7 +24,7 @@ packages = ["profrca", "profrca.methods", "profrca.methods.engines", "profrca.tr
 package-dir = {profrca = "."}
 
 [tool.setuptools.package-data]
-profrca = ["models/*.pkl", "models/*.json", "train/label_info/*.json", "train/splits/*.txt",
+profrca = ["threebench20.json", "models/*.pkl", "models/*.json", "train/label_info/*.json", "train/splits/*.txt",
            "third_party/*", "docs/*.md", "docker/Dockerfile.kernel", "examples/*.txt", "examples/*.csv"]
 
 [tool.pytest.ini_options]
